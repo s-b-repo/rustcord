@@ -28,6 +28,10 @@ static mut GLOBAL_STREAMING_MANAGER: Option<MultiStreamingManager> = None;
 // A separate pipeline for "recording" to file
 static RECORDING_PIPELINE: Mutex<Option<gst::Pipeline>> = Mutex::new(None);
 
+/// The bus watch guard must stay alive for the recording bus watch to keep
+/// dispatching; it is parked here for the lifetime of the recording.
+static mut GLOBAL_BUS_WATCH: Option<gst::bus::BusWatchGuard> = None;
+
 /// Builds a top-level pipeline with PipeWire (screen) + v4l2src (webcam),
 /// a compositor, hardware acceleration, scene switching, overlays, streaming, plugin system
 pub fn init_pipeline_with_advanced_features() -> Result<gst::Pipeline> {
@@ -35,14 +39,14 @@ pub fn init_pipeline_with_advanced_features() -> Result<gst::Pipeline> {
     init_pipewire();
 
     // Create main pipeline
-    let pipeline = gst::Pipeline::new(Some("waycord_pipeline"));
+    let pipeline = gst::Pipeline::with_name("waycord_pipeline");
 
     // Basic elements
-    let pw_src = gst::ElementFactory::make("pipewiresrc", Some("pw_src"))?;
-    let cam_src = gst::ElementFactory::make("v4l2src", Some("cam_src"))?;
-    let compositor = gst::ElementFactory::make("compositor", Some("comp"))?;
-    let videoconvert = gst::ElementFactory::make("videoconvert", Some("videoconvert"))?;
-    let queue = gst::ElementFactory::make("queue", Some("queue"))?;
+    let pw_src = gst::ElementFactory::make("pipewiresrc").name("pw_src").build()?;
+    let cam_src = gst::ElementFactory::make("v4l2src").name("cam_src").build()?;
+    let compositor = gst::ElementFactory::make("compositor").name("comp").build()?;
+    let videoconvert = gst::ElementFactory::make("videoconvert").name("videoconvert").build()?;
+    let queue = gst::ElementFactory::make("queue").name("queue").build()?;
 
     pipeline.add_many(&[&pw_src, &cam_src, &compositor, &videoconvert, &queue])?;
 
@@ -115,11 +119,20 @@ pub fn get_global_pipeline() -> Option<&'static gst::Pipeline> {
 pub fn get_global_scene_switcher() -> Option<&'static SceneSwitcher> {
     unsafe { GLOBAL_SCENE_SWITCHER.as_ref() }
 }
+pub fn get_global_scene_switcher_mut() -> Option<&'static mut SceneSwitcher> {
+    unsafe { GLOBAL_SCENE_SWITCHER.as_mut() }
+}
 pub fn get_global_overlay_manager() -> Option<&'static OverlayManager> {
     unsafe { GLOBAL_OVERLAY_MANAGER.as_ref() }
 }
+pub fn get_global_overlay_manager_mut() -> Option<&'static mut OverlayManager> {
+    unsafe { GLOBAL_OVERLAY_MANAGER.as_mut() }
+}
 pub fn get_global_streaming_manager() -> Option<&'static MultiStreamingManager> {
     unsafe { GLOBAL_STREAMING_MANAGER.as_ref() }
+}
+pub fn get_global_streaming_manager_mut() -> Option<&'static mut MultiStreamingManager> {
+    unsafe { GLOBAL_STREAMING_MANAGER.as_mut() }
 }
 
 // -- Recording pipeline for file output (start/stop/pause/resume) --
@@ -176,14 +189,14 @@ pub fn start_recording_with_audio_sources(
     );
 
     gst::init().ok();
-    let pipeline = gst::parse_launch(&pipeline_str)
+    let pipeline = gst::parse::launch(&pipeline_str)
         .expect("Failed to create recording pipeline")
         .downcast::<gst::Pipeline>()
         .unwrap();
 
     // Watch for audio levels
     let bus = pipeline.bus().unwrap();
-    bus.add_watch(move |_, msg| {
+    let watch_guard = bus.add_watch(move |_, msg| {
         if let gst::MessageView::Element(elem) = msg.view() {
             if let Some(structure) = elem.structure() {
                 if structure.name() == "level" {
@@ -201,7 +214,7 @@ pub fn start_recording_with_audio_sources(
                 }
             }
         }
-        glib::Continue(true)
+        gst::glib::ControlFlow::Continue
     }).unwrap();
 
     pipeline.set_state(gst::State::Playing).unwrap();

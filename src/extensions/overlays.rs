@@ -43,7 +43,7 @@ impl OverlayManager {
         upstream: &gst::Element,
         downstream: &gst::Element,
     ) -> Result<()> {
-        let overlay = gst::ElementFactory::make("textoverlay", Some(name))
+        let overlay = gst::ElementFactory::make("textoverlay").name(name).build()
             .map_err(|_| anyhow!("Failed to create textoverlay. Is plugin installed?"))?;
         overlay.set_property("text", message);
         overlay.set_property("font-desc", font_desc);
@@ -78,7 +78,7 @@ impl OverlayManager {
         upstream: &gst::Element,
         downstream: &gst::Element,
     ) -> Result<()> {
-        let overlay = gst::ElementFactory::make("gdkpixbufoverlay", Some(name))
+        let overlay = gst::ElementFactory::make("gdkpixbufoverlay").name(name).build()
             .map_err(|_| anyhow!("Failed to create gdkpixbufoverlay. Is plugin installed?"))?;
         overlay.set_property("location", image_path);
         overlay.set_property("offset-x", x);
@@ -124,7 +124,7 @@ impl OverlayManager {
         mc.spawn_local(async move {
             loop {
                 // Wait interval
-                glib::timeout_future_seconds(interval.as_secs_f64()).await;
+                glib::timeout_future_seconds(interval.as_secs() as u32).await;
 
                 let msgs = rotating_msgs.lock().unwrap();
                 let mut idx = index_ref.lock().unwrap();

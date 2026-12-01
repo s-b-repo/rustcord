@@ -2,7 +2,7 @@ use gtk4::{
     Box as GtkBox, Button, CheckButton, ComboBoxText, Entry, Label, Orientation,
     ProgressBar, Separator, SpinButton, Adjustment,
 };
-use gtk4::glib::{clone, timeout_add_seconds_local, Continue};
+use gtk4::glib::{clone, timeout_add_seconds_local, ControlFlow};
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -51,9 +51,9 @@ pub fn build_controls() -> GtkBox {
 
     // Format dropdown
     let format_box = ComboBoxText::new();
-    format_box.append(Some("webm"), Some("WebM"));
-    format_box.append(Some("mp4"), Some("MP4"));
-    format_box.append(Some("mkv"), Some("MKV"));
+    format_box.append(Some("webm"), "WebM");
+    format_box.append(Some("mp4"), "MP4");
+    format_box.append(Some("mkv"), "MKV");
     format_box.set_active(Some(0));
     vbox.append(&Label::new(Some("Format:")));
     vbox.append(&format_box);
@@ -105,14 +105,17 @@ pub fn build_controls() -> GtkBox {
     let is_recording = Rc::new(RefCell::new(false));
     let is_paused = Rc::new(RefCell::new(false));
 
-    start_btn.connect_clicked(clone!(@strong is_recording => move |_| {
+    start_btn.connect_clicked(clone!(@strong is_recording, @weak stop_btn => move |_| {
         if !*is_recording.borrow() {
             let filename = filename_entry.text().to_string();
             if filename.is_empty() {
                 eprintln!("Filename is required!");
                 return;
             }
-            let format = format_box.active_id().unwrap_or_else(|| "webm".to_string());
+            let format = format_box
+                .active_id()
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| "webm".to_string());
             let width = width_spin.value_as_int() as u32;
             let height = height_spin.value_as_int() as u32;
             let fps = fps_spin.value_as_int() as u32;
@@ -134,7 +137,7 @@ pub fn build_controls() -> GtkBox {
         }
     }));
 
-    stop_btn.connect_clicked(clone!(@strong is_recording => move |_| {
+    stop_btn.connect_clicked(clone!(@strong is_recording, @weak stop_btn => move |_| {
         if *is_recording.borrow() {
             stop_recording();
             *is_recording.borrow_mut() = false;
@@ -164,10 +167,10 @@ pub fn build_controls() -> GtkBox {
         let volumes = VOLUME_DATA.lock().unwrap();
         for (name, meter) in &meters {
             if let Some(vol) = volumes.get(name) {
-                meter.set_fraction(*vol.min(&1.0));
+                meter.set_fraction((*vol).min(1.0));
             }
         }
-        Continue(true)
+        ControlFlow::Continue
     }));
 
     vbox

@@ -1280,13 +1280,16 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "env_logger",
+ "gio",
  "glib 0.18.5",
  "gstreamer",
  "gstreamer-pbutils",
  "gstreamer-video",
  "gtk4",
  "libadwaita",
+ "libloading",
  "log",
+ "once_cell",
  "pipewire",
  "thiserror",
 ]

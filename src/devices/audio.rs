@@ -22,7 +22,7 @@ pub fn get_audio_sources() -> Vec<(u32, String, String)> {
     let _listener = registry
         .add_listener_local()
         .global(
-            move |global: &GlobalObject<'_>| {
+            move |global: &GlobalObject<_>| {
                 if global.type_ != ObjectType::Node {
                     return;
                 }
@@ -43,5 +43,6 @@ pub fn get_audio_sources() -> Vec<(u32, String, String)> {
         .register();
 
     main_loop.loop_().iterate(Timeout::None);
-    audio_sources.borrow().clone()
+    let sources = audio_sources.borrow().clone();
+    sources
 }

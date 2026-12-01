@@ -1,16 +1,16 @@
 use gtk4 as gtk;
 use gtk::{Box as GtkBox, HeaderBar, Orientation, MenuButton};
 use gtk::prelude::*;
-use libadwaita::{Application, Window as AdwWindow};
+use libadwaita::{prelude::*, Application, Window as AdwWindow};
 use crate::gui::{controls::build_controls, preview::build_preview, settings_dialog::SettingsDialog};
 
 pub fn build_ui(app: &Application) {
-    let window = AdwWindow::new(app);
+    let window = AdwWindow::builder().application(app).build();
     window.set_title(Some("Waycord Recorder – Ultimate Edition"));
     window.set_default_size(1280, 720);
 
     let header = HeaderBar::new();
-    header.set_title(Some("Waycord Screen Recorder"));
+    header.set_title_widget(Some(&gtk::Label::new(Some("Waycord Screen Recorder"))));
     header.set_show_title_buttons(true);
     window.set_titlebar(Some(&header));
 
@@ -36,8 +36,8 @@ pub fn build_ui(app: &Application) {
     header.pack_end(&camera_button);
 
     let menu_model = gio::Menu::new();
-    menu_model.append("Top-Left", Some("app.cam_position_top_left"));
-    menu_model.append("Bottom-Right", Some("app.cam_position_bottom_right"));
+    menu_model.append(Some("Top-Left"), Some("app.cam_position_top_left"));
+    menu_model.append(Some("Bottom-Right"), Some("app.cam_position_bottom_right"));
     camera_button.set_menu_model(Some(&menu_model));
 
     let action_top_left = gio::SimpleAction::new("cam_position_top_left", None);

@@ -26,7 +26,7 @@ pub fn setup_unified_hardware_accel(
     }
 
     // Try VAAPI
-    if let Ok(vaapienc) = gst::ElementFactory::make("vaapih264enc", Some("vaapi_enc")) {
+    if let Ok(vaapienc) = gst::ElementFactory::make("vaapih264enc").name("vaapi_enc").build() {
         pipeline.add(&vaapienc)?;
         vaapienc.sync_state_with_parent()?;
         if upstream.link(&vaapienc).is_ok() && vaapienc.link(downstream).is_ok() {
@@ -38,7 +38,7 @@ pub fn setup_unified_hardware_accel(
     }
 
     // Try NVENC
-    if let Ok(nvenc_enc) = gst::ElementFactory::make("nvh264enc", Some("nvenc_enc")) {
+    if let Ok(nvenc_enc) = gst::ElementFactory::make("nvh264enc").name("nvenc_enc").build() {
         pipeline.add(&nvenc_enc)?;
         nvenc_enc.sync_state_with_parent()?;
         if upstream.link(&nvenc_enc).is_ok() && nvenc_enc.link(downstream).is_ok() {
@@ -50,7 +50,7 @@ pub fn setup_unified_hardware_accel(
     }
 
     // Try AMF (AMD)
-    if let Ok(amf_enc) = gst::ElementFactory::make("amfenc_h264", Some("amf_enc")) {
+    if let Ok(amf_enc) = gst::ElementFactory::make("amfenc_h264").name("amf_enc").build() {
         pipeline.add(&amf_enc)?;
         amf_enc.sync_state_with_parent()?;
         if upstream.link(&amf_enc).is_ok() && amf_enc.link(downstream).is_ok() {
@@ -68,7 +68,9 @@ pub fn setup_unified_hardware_accel(
 }
 
 fn use_software_x264(pipeline: &gst::Pipeline, upstream: &gst::Element, downstream: &gst::Element) -> Result<()> {
-    let x264enc = gst::ElementFactory::make("x264enc", Some("soft_x264"))
+    let x264enc = gst::ElementFactory::make("x264enc")
+        .name("soft_x264")
+        .build()
         .map_err(|_| anyhow!("x264enc plugin not available."))?;
     pipeline.add(&x264enc)?;
     x264enc.sync_state_with_parent()?;

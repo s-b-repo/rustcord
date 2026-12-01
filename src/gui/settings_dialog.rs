@@ -1,15 +1,15 @@
 use gtk4 as gtk;
 use gtk::{prelude::*, Orientation};
-use libadwaita::{Window as AdwWindow, WindowTitleButtons};
+use gstreamer::prelude::*;
+use libadwaita::{prelude::*, Window as AdwWindow};
 use glib::{clone, MainContext};
-use anyhow::Result;
 use std::time::Duration;
 
 use crate::core::encoder::{
     get_global_pipeline,
-    get_global_scene_switcher,
-    get_global_overlay_manager,
-    get_global_streaming_manager,
+    get_global_scene_switcher_mut,
+    get_global_overlay_manager_mut,
+    get_global_streaming_manager_mut,
 };
 use crate::extensions::{
     hardware_accel::setup_unified_hardware_accel,
@@ -25,7 +25,7 @@ pub struct SettingsDialog {
 
 impl SettingsDialog {
     pub fn new(parent: &AdwWindow) -> Self {
-        let dialog = AdwWindow::new(None);
+        let dialog = AdwWindow::new();
         dialog.set_title(Some("Advanced Settings"));
         dialog.set_transient_for(Some(parent));
         dialog.set_modal(true);
@@ -33,9 +33,9 @@ impl SettingsDialog {
 
         // Custom header
         let header_bar = gtk::HeaderBar::new();
-        header_bar.set_title(Some("Waycord – Advanced Configuration"));
+        header_bar.set_title_widget(Some(&gtk::Label::new(Some("Waycord – Advanced Configuration"))));
         header_bar.set_show_title_buttons(false);
-        let buttons = WindowTitleButtons::new();
+        let buttons = gtk::Box::new(Orientation::Horizontal, 0);
         header_bar.pack_end(&buttons);
         dialog.set_titlebar(Some(&header_bar));
 
@@ -48,8 +48,8 @@ impl SettingsDialog {
         stack_switcher.set_stack(Some(&stack));
 
         let main_box = gtk::Box::new(Orientation::Vertical, 10);
-        main_box.pack_start(&stack_switcher, false, false, 0);
-        main_box.pack_start(&stack, true, true, 0);
+        main_box.append(&stack_switcher);
+        main_box.append(&stack);
 
         // -- Hardware Accel Page --
         let hw_box = gtk::Box::new(Orientation::Vertical, 10);
@@ -113,9 +113,9 @@ impl SettingsDialog {
 
         // Retrieve references
         let pipeline_opt = get_global_pipeline();
-        let scene_switcher_opt = get_global_scene_switcher();
-        let overlay_manager_opt = get_global_overlay_manager();
-        let streaming_manager_opt = get_global_streaming_manager();
+        let scene_switcher_opt = get_global_scene_switcher_mut();
+        let overlay_manager_opt = get_global_overlay_manager_mut();
+        let streaming_manager_opt = get_global_streaming_manager_mut();
         let main_context = MainContext::default();
 
         // (1) Hardware Accel
@@ -140,15 +140,15 @@ impl SettingsDialog {
 
         // (2) Scenes
         fade_btn.connect_clicked(move |_| {
-            if let Some(switcher) = scene_switcher_opt {
+            if let Some(switcher) = get_global_scene_switcher_mut() {
                 let _ = switcher.fade_to_scene(1)
                     .map_err(|e| eprintln!("Scene fade error: {:?}", e));
             }
         });
 
         // (3) Overlays
-        add_text_btn.connect_clicked(move |_| {
-            if let Some(overlay_mgr) = overlay_manager_opt {
+        add_text_btn.connect_clicked(clone!(@strong pipeline_opt => move |_| {
+            if let Some(overlay_mgr) = get_global_overlay_manager_mut() {
                 if let Some(ref pipeline) = pipeline_opt {
                     let up = pipeline.by_name("videoconvert");
                     // We might have software x264 or VAAPI etc
@@ -169,10 +169,10 @@ impl SettingsDialog {
                     }
                 }
             }
-        });
+        }));
 
         sponsor_btn.connect_clicked(move |_| {
-            if let Some(overlay_mgr) = overlay_manager_opt {
+            if let Some(overlay_mgr) = get_global_overlay_manager_mut() {
                 // Sample sponsor messages
                 let messages = vec![
                     "Sponsored by Rust!".to_string(),
@@ -186,7 +186,7 @@ impl SettingsDialog {
 
         // (4) Streaming
         add_rtmp_btn.connect_clicked(clone!(@weak rtmp_entry => move |_| {
-            if let Some(manager) = streaming_manager_opt {
+            if let Some(manager) = get_global_streaming_manager_mut() {
                 let url = rtmp_entry.text().to_string();
                 if !url.is_empty() {
                     let _ = manager.add_output(StreamingProtocol::RTMP(url))
