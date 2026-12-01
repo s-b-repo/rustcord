@@ -2,11 +2,6 @@
 name = "rustcord"
 version = "0.1.0"
 edition = "2021"
-[package]
-name = "waycord_recorder"
-version = "0.1.0"
-edition = "2021"
-
 [dependencies]
 gtk4  = "0.7"
 glib = "0.18"
