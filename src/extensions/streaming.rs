@@ -57,26 +57,26 @@ impl MultiStreamingManager {
     /// Add a streaming destination (RTMP, SRT, or HLS) to the pipeline.
     pub fn add_output(&mut self, protocol: StreamingProtocol) -> Result<()> {
         // Build queue + mux + sink based on protocol
-        let queue = gst::ElementFactory::make("queue", None)?;
+        let queue = gst::ElementFactory::make("queue").build()?;
         let mux: gst::Element;
         let sink: gst::Element;
 
         match &protocol {
             StreamingProtocol::RTMP(loc) => {
-                mux = gst::ElementFactory::make("flvmux", None)?;
-                sink = gst::ElementFactory::make("rtmpsink", None)?;
+                mux = gst::ElementFactory::make("flvmux").build()?;
+                sink = gst::ElementFactory::make("rtmpsink").build()?;
                 sink.set_property("location", loc);
             }
             StreamingProtocol::SRT(loc) => {
                 // SRT streaming typically uses mpegtsmux
-                mux = gst::ElementFactory::make("mpegtsmux", None)?;
-                sink = gst::ElementFactory::make("srtsink", None)?;
+                mux = gst::ElementFactory::make("mpegtsmux").build()?;
+                sink = gst::ElementFactory::make("srtsink").build()?;
                 sink.set_property("uri", loc);
             }
             StreamingProtocol::HLS(dir) => {
                 // Basic HLS example using hlssink
-                mux = gst::ElementFactory::make("mpegtsmux", None)?;
-                sink = gst::ElementFactory::make("hlssink", None)?;
+                mux = gst::ElementFactory::make("mpegtsmux").build()?;
+                sink = gst::ElementFactory::make("hlssink").build()?;
                 sink.set_property("location", format!("{}/segment_%05d.ts", dir));
                 sink.set_property("playlist-location", format!("{}/playlist.m3u8", dir));
             }
@@ -137,8 +137,9 @@ impl MultiStreamingManager {
         let mut last_time = self.last_check;
         let mut last_bytes: u64 = 0;
         let mut current_bitrate = self.current_bitrate; // kbps
-        main_ctx.spawn_local(glib::timeout_future_seconds(interval.as_secs_f64()).then(move |()| async move {
-            // We schedule ourselves repeatedly
+        main_ctx.spawn_local(async move {
+            // Wait for the first interval, then schedule ourselves repeatedly.
+            glib::timeout_future_seconds(interval.as_secs() as u32).await;
             loop {
                 let now = Instant::now();
                 let elapsed_secs = now.duration_since(last_time).as_secs_f64();
@@ -166,9 +167,9 @@ impl MultiStreamingManager {
                 last_bytes = bytes_sent_now;
                 last_time = now;
 
-                glib::timeout_future_seconds(interval.as_secs_f64()).await;
+                glib::timeout_future_seconds(interval.as_secs() as u32).await;
             }
-        }));
+        });
 
         println!("Adaptive Bitrate monitoring started.");
         Ok(())

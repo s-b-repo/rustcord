@@ -207,7 +207,7 @@ impl SceneSwitcher {
                     }
                 }
                 progress += 1;
-                glib::timeout_future_seconds(step_time.as_secs_f64()).await;
+                glib::timeout_future_seconds(step_time.as_secs() as u32).await;
             }
         });
 
