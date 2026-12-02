@@ -1281,7 +1281,7 @@ dependencies = [
  "anyhow",
  "env_logger",
  "gio",
- "glib 0.18.5",
+ "glib 0.19.9",
  "gstreamer",
  "gstreamer-pbutils",
  "gstreamer-video",
