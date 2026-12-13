@@ -693,31 +693,6 @@ dependencies = [
 
 [[package]]
 name = "gstreamer"
-version = "0.22.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43d14f5b75598fa79c864803786b4b242adddbf2b86cbc378df9b7b8a1c5cf53"
-dependencies = [
- "cfg-if",
- "futures-channel",
- "futures-core",
- "futures-util",
- "glib 0.19.9",
- "gstreamer-sys 0.22.6",
- "itertools 0.13.0",
- "libc",
- "muldiv",
- "num-integer",
- "num-rational",
- "once_cell",
- "option-operations 0.5.0",
- "paste",
- "pin-project-lite",
- "smallvec",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "gstreamer"
 version = "0.25.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f4237e2066a25ecb7e54be6c066409e30615920265b9799b8d560ef8ac9857c6"
@@ -727,14 +702,14 @@ dependencies = [
  "futures-core",
  "futures-util",
  "glib 0.22.11",
- "gstreamer-sys 0.25.4",
+ "gstreamer-sys",
  "itertools 0.15.0",
  "kstring",
  "libc",
  "muldiv",
  "num-integer",
  "num-rational",
- "option-operations 0.6.1",
+ "option-operations",
  "pastey",
  "pin-project-lite",
  "smallvec",
@@ -749,9 +724,9 @@ checksum = "544f14e19e3b7221845be0e5c2f2cf284576b7baa16835ac16def6e734bfa866"
 dependencies = [
  "cfg-if",
  "glib 0.22.11",
- "gstreamer 0.25.4",
+ "gstreamer",
  "gstreamer-audio-sys",
- "gstreamer-base 0.25.4",
+ "gstreamer-base",
  "libc",
  "smallvec",
 ]
@@ -764,24 +739,10 @@ checksum = "09a010deb715bc29953a07c6714249132e736b3daf3a529e70586b58a7063888"
 dependencies = [
  "glib-sys 0.22.11",
  "gobject-sys 0.22.9",
- "gstreamer-base-sys 0.25.4",
- "gstreamer-sys 0.25.4",
+ "gstreamer-base-sys",
+ "gstreamer-sys",
  "libc",
  "system-deps 9.0.1",
-]
-
-[[package]]
-name = "gstreamer-base"
-version = "0.22.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39d55668b23fc69f1843daa42b43d289c00fe38e9586c5453b134783d2dd75a3"
-dependencies = [
- "atomic_refcell",
- "cfg-if",
- "glib 0.19.9",
- "gstreamer 0.22.8",
- "gstreamer-base-sys 0.22.6",
- "libc",
 ]
 
 [[package]]
@@ -793,22 +754,9 @@ dependencies = [
  "atomic_refcell",
  "cfg-if",
  "glib 0.22.11",
- "gstreamer 0.25.4",
- "gstreamer-base-sys 0.25.4",
+ "gstreamer",
+ "gstreamer-base-sys",
  "libc",
-]
-
-[[package]]
-name = "gstreamer-base-sys"
-version = "0.22.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5448abb00c197e3ad306710293bf757303cbeab4036b5ccad21c7642b8bf00c9"
-dependencies = [
- "glib-sys 0.19.8",
- "gobject-sys 0.19.8",
- "gstreamer-sys 0.22.6",
- "libc",
- "system-deps 6.2.2",
 ]
 
 [[package]]
@@ -819,7 +767,7 @@ checksum = "3b05f77bfd76b5afee6b29c27dae19eaf5018b5cf8d0d17520f3de44c6385c32"
 dependencies = [
  "glib-sys 0.22.11",
  "gobject-sys 0.22.9",
- "gstreamer-sys 0.25.4",
+ "gstreamer-sys",
  "libc",
  "system-deps 9.0.1",
 ]
@@ -831,10 +779,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b72d09000974d928f66735a0332fc89af5b12d5d6a5897da29c664718655b72"
 dependencies = [
  "glib 0.22.11",
- "gstreamer 0.25.4",
+ "gstreamer",
  "gstreamer-audio",
  "gstreamer-pbutils-sys",
- "gstreamer-video 0.25.4",
+ "gstreamer-video",
  "libc",
  "thiserror 2.0.21",
 ]
@@ -848,22 +796,10 @@ dependencies = [
  "glib-sys 0.22.11",
  "gobject-sys 0.22.9",
  "gstreamer-audio-sys",
- "gstreamer-sys 0.25.4",
- "gstreamer-video-sys 0.25.4",
+ "gstreamer-sys",
+ "gstreamer-video-sys",
  "libc",
  "system-deps 9.0.1",
-]
-
-[[package]]
-name = "gstreamer-sys"
-version = "0.22.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71f147e7c6bc9313d5569eb15da61f6f64026ec69791922749de230583a07286"
-dependencies = [
- "glib-sys 0.19.8",
- "gobject-sys 0.19.8",
- "libc",
- "system-deps 6.2.2",
 ]
 
 [[package]]
@@ -881,23 +817,6 @@ dependencies = [
 
 [[package]]
 name = "gstreamer-video"
-version = "0.22.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7256dfa16eff9b1ddcae1a906c1a14bb96898523a512755587803433de6774ab"
-dependencies = [
- "cfg-if",
- "futures-channel",
- "glib 0.19.9",
- "gstreamer 0.22.8",
- "gstreamer-base 0.22.6",
- "gstreamer-video-sys 0.22.6",
- "libc",
- "once_cell",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "gstreamer-video"
 version = "0.25.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ffe4d77b2a5e679973d9c6b6c052da8cda86b83f5c268872f8691fde693fde84"
@@ -905,25 +824,11 @@ dependencies = [
  "cfg-if",
  "futures-channel",
  "glib 0.22.11",
- "gstreamer 0.25.4",
- "gstreamer-base 0.25.4",
- "gstreamer-video-sys 0.25.4",
+ "gstreamer",
+ "gstreamer-base",
+ "gstreamer-video-sys",
  "libc",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gstreamer-video-sys"
-version = "0.22.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2ec210495f94cabaa45d08003081b550095c2d4ab12d5320f64856a91f3f01c"
-dependencies = [
- "glib-sys 0.19.8",
- "gobject-sys 0.19.8",
- "gstreamer-base-sys 0.22.6",
- "gstreamer-sys 0.22.6",
- "libc",
- "system-deps 6.2.2",
 ]
 
 [[package]]
@@ -934,8 +839,8 @@ checksum = "ef455da22edca97ac9299d682b868227f3d9217b303748ce0161b31ae82dc106"
 dependencies = [
  "glib-sys 0.22.11",
  "gobject-sys 0.22.9",
- "gstreamer-base-sys 0.25.4",
- "gstreamer-sys 0.25.4",
+ "gstreamer-base-sys",
+ "gstreamer-sys",
  "libc",
  "system-deps 9.0.1",
 ]
@@ -1265,15 +1170,6 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "option-operations"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c26d27bb1aeab65138e4bf7666045169d1717febcc9ff870166be8348b223d0"
-dependencies = [
- "paste",
-]
-
-[[package]]
-name = "option-operations"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aca39cf52b03268400c16eeb9b56382ea3c3353409309b63f5c8f0b1faf42754"
@@ -1305,12 +1201,6 @@ dependencies = [
  "libc",
  "system-deps 6.2.2",
 ]
-
-[[package]]
-name = "paste"
-version = "1.0.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
 name = "pastey"
@@ -1487,15 +1377,15 @@ dependencies = [
 
 [[package]]
 name = "rustcord"
-version = "0.1.5"
+version = "0.1.7"
 dependencies = [
  "anyhow",
  "env_logger",
  "gio 0.22.11",
  "glib 0.19.9",
- "gstreamer 0.25.4",
+ "gstreamer",
  "gstreamer-pbutils",
- "gstreamer-video 0.22.8",
+ "gstreamer-video",
  "gtk4",
  "libadwaita",
  "libloading",
