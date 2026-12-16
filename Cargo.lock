@@ -1487,12 +1487,12 @@ dependencies = [
 
 [[package]]
 name = "rustcord"
-version = "0.1.5"
+version = "0.1.9"
 dependencies = [
  "anyhow",
  "env_logger",
  "gio 0.22.11",
- "glib 0.19.9",
+ "glib 0.22.11",
  "gstreamer 0.25.4",
  "gstreamer-pbutils",
  "gstreamer-video 0.22.8",
